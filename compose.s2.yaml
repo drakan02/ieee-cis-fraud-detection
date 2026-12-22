@@ -1,0 +1,84 @@
+# Use with compose.s1.yaml. The jobs share its pinned Kafka, Flink and scorer images.
+services:
+  kafka-init:
+    command:
+      - |
+        for suffix in transactions decisions diagnostics history analytics-dlq reviews review-feedback delayed-labels; do
+          kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists \
+            --topic "${S1_TOPIC_PREFIX:-p3.s1}.$$suffix" --partitions 1 --replication-factor 1
+        done
+
+  checkpoint-init:
+    image: flink:1.20-java17@sha256:0f18185e8ec6415570c236a2b6b7f67cd9b84818feebb22c40dc15f7b09ecefb
+    entrypoint: ["/bin/bash", "-ec", "chmod 1777 /checkpoints"]
+    user: "0:0"
+    volumes:
+      - checkpoints:/checkpoints
+
+  jobmanager:
+    depends_on:
+      checkpoint-init:
+        condition: service_completed_successfully
+    volumes:
+      - checkpoints:/checkpoints
+
+  taskmanager:
+    volumes:
+      - checkpoints:/checkpoints
+
+  submit:
+    command:
+      - run
+      - -d
+      - -m
+      - jobmanager:8081
+      - -c
+      - p3.s1.StatefulJob
+      - /opt/p3/job.jar
+      - /config/s1-b2.json
+      - /bundle/features-snapshot.json
+      - /config/s2-b2.json
+      - kafka:9092
+      - ${S1_TOPIC_PREFIX:-p3.s1}
+      - ${S2_RUN_ID:-s2-local}
+      - ${S1_TOPIC_PREFIX:-p3.s1}-${S2_RUN_ID:-s2-local}
+      - file:///checkpoints/${S2_RUN_ID:-s2-local}
+      - ${S1_PREDICT_URL:-http://scorer:8088/v1/predict}
+    volumes:
+      - ./configs/s2-b2.json:/config/s2-b2.json:ro
+      - checkpoints:/checkpoints:ro
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.3-alpine@sha256:c3f166f4a80098480463d897a63f6867d24e3a7661fc1fe72e889788115a25f1
+    environment:
+      CLICKHOUSE_USER: p3
+      CLICKHOUSE_PASSWORD: ${S2_CLICKHOUSE_PASSWORD:-p3-local-replay}
+    volumes:
+      - analytics-data:/var/lib/clickhouse
+      - ./streaming/sql/s2.sql:/docker-entrypoint-initdb.d/01-p3.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'test "$$(clickhouse-client --user "$$CLICKHOUSE_USER" --password "$$CLICKHOUSE_PASSWORD" --query "EXISTS TABLE p3.decisions_canonical")" = 1'
+      interval: 3s
+      timeout: 5s
+      retries: 25
+
+  analytics:
+    image: flink:1.20-java17@sha256:0f18185e8ec6415570c236a2b6b7f67cd9b84818feebb22c40dc15f7b09ecefb
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      S2_CLICKHOUSE_USER: p3
+      S2_CLICKHOUSE_PASSWORD: ${S2_CLICKHOUSE_PASSWORD:-p3-local-replay}
+    entrypoint: ["java", "-cp", "/opt/p3/job.jar:/opt/flink/lib/*", "p3.s1.AnalyticsConsumer"]
+    command: ["kafka:9092", "${S1_TOPIC_PREFIX:-p3.s1}", "http://clickhouse:8123"]
+    volumes:
+      - ${P3_JOB_JAR:-./streaming/target/p3-flink-s1-1.0.0.jar}:/opt/p3/job.jar:ro
+
+volumes:
+  checkpoints:
+  analytics-data:

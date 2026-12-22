@@ -1,0 +1,24 @@
+{
+  "version": "p3.nested-tree-search.v1",
+  "rounds": [90, 150, 240, 360],
+  "families": {
+    "xgboost": [
+      {"name": "snapshot-longer", "profile": "snapshot", "params": {}},
+      {"name": "derived-longer", "profile": "snapshot-derived", "params": {}},
+      {"name": "derived-deep", "profile": "snapshot-derived", "params": {"max_depth": 8, "max_bin": 95, "learning_rate": 0.075, "min_child_weight": 3}},
+      {"name": "derived-regularized", "profile": "snapshot-derived", "params": {"max_depth": 5, "max_bin": 95, "learning_rate": 0.085, "min_child_weight": 6, "reg_lambda": 4}}
+    ],
+    "lightgbm": [
+      {"name": "snapshot-longer", "profile": "snapshot", "params": {}},
+      {"name": "derived-longer", "profile": "snapshot-derived", "params": {}},
+      {"name": "derived-wide", "profile": "snapshot-derived", "params": {"num_leaves": 111, "max_bin": 95, "learning_rate": 0.075, "min_child_samples": 45}},
+      {"name": "derived-regularized", "profile": "snapshot-derived", "params": {"num_leaves": 47, "max_bin": 95, "learning_rate": 0.085, "min_child_samples": 70, "reg_lambda": 4}}
+    ],
+    "catboost": [
+      {"name": "snapshot-longer", "profile": "snapshot", "params": {}},
+      {"name": "derived-longer", "profile": "snapshot-derived", "params": {}},
+      {"name": "derived-deep", "profile": "snapshot-derived", "params": {"depth": 8, "learning_rate": 0.075, "l2_leaf_reg": 6}},
+      {"name": "derived-regularized", "profile": "snapshot-derived", "params": {"depth": 5, "learning_rate": 0.12, "one_hot_max_size": 24, "l2_leaf_reg": 5}}
+    ]
+  }
+}

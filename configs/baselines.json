@@ -1,0 +1,13 @@
+{
+  "schema_version": "p3.baseline-config.v1",
+  "protocol": "P2_causal_offline",
+  "seed": 42,
+  "threads": 2,
+  "primary_metric": "average_precision",
+  "round_candidates": [30, 60, 100, 150],
+  "daily_budget_bps": [50, 100, 200],
+  "logistic": {"C": 1.0, "max_iter": 450, "tol": 0.001, "min_frequency": 20},
+  "xgboost": {"max_depth": 6, "learning_rate": 0.1, "max_bin": 63, "subsample": 0.85, "colsample_bytree": 0.8},
+  "lightgbm": {"num_leaves": 63, "learning_rate": 0.1, "max_bin": 63, "colsample_bytree": 0.8, "min_child_samples": 40},
+  "catboost": {"depth": 6, "learning_rate": 0.1, "border_count": 63, "max_ctr_complexity": 1, "one_hot_max_size": 12}
+}

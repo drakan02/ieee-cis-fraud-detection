@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Hồ sơ giao dịch · Trung tâm Kiểm soát Giao dịch</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="samples.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Kiểm soát Giao dịch <small>Hồ sơ lưu trữ</small></span>
+      </div>
+      <div class="topbar-context"><a id="live-link" href="/live" hidden>Giám sát trực tiếp</a> <span id="page-context">Replay cục bộ</span></div>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="page-head" aria-labelledby="page-title">
+      <div>
+        <div class="section-label"><span class="section-rule"></span> Tổng quan</div>
+        <h1 id="page-title">Giám sát giao dịch</h1>
+        <p>Quan sát điểm rủi ro và kết quả xử lý của bộ đánh giá rủi ro.</p>
+      </div>
+      <div class="run-controls" id="file-controls">
+        <label class="run-picker" for="run-select">Lần chạy
+          <select id="run-select"></select>
+        </label>
+        <label class="button primary" for="import-files"><span aria-hidden="true">+</span> Nhập dữ liệu</label>
+        <input id="import-files" class="file-input" type="file" accept=".ndjson,.jsonl,.json" multiple aria-label="Nhập file outcomes, report hoặc resources">
+      </div>
+    </section>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section class="run-meta" aria-label="Thông tin lần chạy">
+      <span id="mode" class="mode-tag">SHADOW</span>
+      <span id="run-key"></span>
+      <span id="model-key"></span>
+    </section>
+    <section class="metrics" aria-label="Chỉ số tổng hợp">
+      <article class="metric">
+        <p>Bản tin đầu vào</p><strong id="total">—</strong><small id="total-note">Phạm vi replay</small>
+      </article>
+      <article class="metric scored">
+        <p>Đã chấm điểm</p><strong id="scored">—</strong><small id="scored-note">Giao dịch có điểm</small>
+      </article>
+      <article class="metric deferred">
+        <p>Hoãn xử lý</p><strong id="deferred">—</strong><small>Quyết định DEFER</small>
+      </article>
+      <article class="metric">
+        <p>Độ trễ chấm p95</p><strong id="latency">—</strong><small id="latency-note">Đo trong bộ xử lý</small>
+      </article>
+    </section>
+
+    <div class="charts">
+      <section class="panel score-panel" aria-labelledby="score-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="score-heading">Phân bố điểm rủi ro</h2>
+            <p>Điểm xếp hạng rủi ro trong các giao dịch đã chấm.</p>
+          </div>
+          <div class="high-score"><small>Điểm cao nhất</small><strong id="max-score">—</strong></div>
+        </div>
+        <div class="plot">
+          <canvas id="histogram" role="img" aria-label="Biểu đồ phân bố điểm rủi ro"></canvas>
+        </div>
+        <div class="chart-foot"><span><i class="swatch mint"></i> Giao dịch theo khoảng điểm</span><span id="score-domain"></span></div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="results-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="results-heading">Kết quả xử lý</h2>
+            <p>Đối soát đầu ra của lần replay.</p>
+          </div>
+        </div>
+        <div class="outcome-bar" id="outcome-bar" aria-hidden="true"></div>
+        <dl class="status-list">
+          <div><dt><i class="swatch mint"></i> Đã chấm điểm</dt><dd id="status-scored">—</dd></div>
+          <div><dt><i class="swatch amber"></i> Hoãn xử lý</dt><dd id="status-defer">—</dd></div>
+          <div><dt><i class="swatch violet"></i> Diagnostics</dt><dd id="status-diagnostic">—</dd></div>
+        </dl>
+        <div id="audit" class="audit"></div>
+      </section>
+    </div>
+
+    <section class="panel table-panel" aria-labelledby="table-heading">
+      <div class="panel-head table-head">
+        <div>
+          <h2 id="table-heading">Nhật ký giao dịch</h2>
+          <p id="table-count" aria-live="polite"></p>
+        </div>
+        <div class="filters">
+          <label class="field search-field"><span class="search-icon" aria-hidden="true"></span>
+            <input id="query" type="search" aria-label="Tìm ID giao dịch hoặc lý do" placeholder="Tìm ID hoặc lý do">
+          </label>
+          <select id="status-filter" aria-label="Lọc trạng thái">
+            <option value="">Mọi trạng thái</option>
+            <option value="SCORED">Đã chấm điểm</option>
+            <option value="DEFER">Hoãn xử lý</option>
+            <option value="DIAGNOSTIC">Diagnostics</option>
+          </select>
+          <button id="export" class="button outline" type="button">Xuất CSV</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th scope="col">Giao dịch</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col" id="score-column" aria-sort="descending"><button id="sort-score" type="button">Điểm rủi ro</button></th>
+            <th scope="col" id="offset-column" aria-sort="none"><button id="sort-offset" type="button">Offset</button></th>
+            <th scope="col">Lý do</th>
+            <th scope="col" class="number">Độ trễ</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span id="page-summary" aria-live="polite"></span>
+        <div><button id="previous" class="button outline" type="button">Trước</button><button id="next" class="button outline" type="button">Sau</button></div>
+      </div>
+    </section>
+
+    <section class="panel resource-panel" id="resources" aria-labelledby="resources-heading" hidden>
+      <div class="panel-head">
+        <div><h2 id="resources-heading">Tài nguyên container</h2><p>Ảnh chụp tại lúc đo của lần chạy.</p></div>
+      </div>
+      <dl id="resource-list" class="resource-list"></dl>
+    </section>
+    <footer>
+      <span>Trung tâm Kiểm soát Giao dịch · Hồ sơ lưu trữ</span>
+      <div id="source-links"></div>
+    </footer>
+  </main>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="detail-head">
+      <div><div class="section-label">Chi tiết giao dịch</div><h2 id="detail-title"></h2></div>
+      <form method="dialog"><button class="button outline" type="submit">Đóng</button></form>
+    </div>
+    <dl id="detail-fields" class="detail-fields"></dl>
+  </dialog>
+</body>
+</html>

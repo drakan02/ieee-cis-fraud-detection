@@ -1,0 +1,4 @@
+{
+  "bundle": "bundles/live-capacity-history-v2",
+  "lock": "configs/s1-capacity-history.json"
+}

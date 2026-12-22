@@ -1,0 +1,123 @@
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0@sha256:24cdd3a7fa89d2bed150560ebea81ff1943badfa61e51d66bb541a6b0d7fb047
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms384m -Xmx384m
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+
+  kafka-init:
+    image: confluentinc/cp-kafka:7.6.0@sha256:24cdd3a7fa89d2bed150560ebea81ff1943badfa61e51d66bb541a6b0d7fb047
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        for suffix in transactions decisions diagnostics; do
+          kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists \
+            --topic "${S1_TOPIC_PREFIX:-p3.s1}.$$suffix" --partitions 1 --replication-factor 1
+        done
+
+  scorer:
+    image: ${S1_SCORER_IMAGE:-p3-s1-scorer:local}
+    build:
+      context: .
+      dockerfile: streaming/scorer.Dockerfile
+    command: ["--host", "0.0.0.0", "--port", "8088", "--bundle", "/bundle", "--lock", "/config/s1-b2.json"]
+    volumes:
+      - ./bundles/p2-001/baseline:/bundle:ro
+      - ./configs/s1-b2.json:/config/s1-b2.json:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; assert urlopen('http://127.0.0.1:8088/health/ready', timeout=2).status == 200"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  jobmanager:
+    image: flink:1.20-java17@sha256:0f18185e8ec6415570c236a2b6b7f67cd9b84818feebb22c40dc15f7b09ecefb
+    command: jobmanager
+    environment:
+      OMP_NUM_THREADS: 1
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        jobmanager.memory.process.size: 1024m
+        rest.address: jobmanager
+        parallelism.default: 1
+    volumes:
+      - ${P3_JOB_JAR:-./streaming/target/p3-flink-s1-1.0.0.jar}:/opt/p3/job.jar:ro
+      - ${S1_EXCHANGE_DIR:-./runs/s1-local}:/exchange
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8081"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  taskmanager:
+    image: flink:1.20-java17@sha256:0f18185e8ec6415570c236a2b6b7f67cd9b84818feebb22c40dc15f7b09ecefb
+    command: taskmanager
+    depends_on:
+      jobmanager:
+        condition: service_healthy
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.memory.process.size: 1024m
+        taskmanager.numberOfTaskSlots: 1
+        parallelism.default: 1
+
+  submit:
+    image: flink:1.20-java17@sha256:0f18185e8ec6415570c236a2b6b7f67cd9b84818feebb22c40dc15f7b09ecefb
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      scorer:
+        condition: service_healthy
+      jobmanager:
+        condition: service_healthy
+      taskmanager:
+        condition: service_started
+    entrypoint: ["/opt/flink/bin/flink"]
+    command:
+      - run
+      - -d
+      - -m
+      - jobmanager:8081
+      - -c
+      - p3.s1.StreamingJob
+      - /opt/p3/job.jar
+      - /config/s1-b2.json
+      - /bundle/features-snapshot.json
+      - kafka:9092
+      - ${S1_TOPIC_PREFIX:-p3.s1}.transactions
+      - ${S1_TOPIC_PREFIX:-p3.s1}.decisions
+      - ${S1_TOPIC_PREFIX:-p3.s1}.diagnostics
+      - ${S1_PREDICT_URL:-http://scorer:8088/v1/predict}
+    volumes:
+      - ${P3_JOB_JAR:-./streaming/target/p3-flink-s1-1.0.0.jar}:/opt/p3/job.jar:ro
+      - ./bundles/p2-001/baseline:/bundle:ro
+      - ./configs/s1-b2.json:/config/s1-b2.json:ro
+
+volumes:
+  kafka-data:

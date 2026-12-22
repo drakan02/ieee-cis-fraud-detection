@@ -1,0 +1,42 @@
+{
+  "event_fields": ["transaction_dt", "transaction_id", "card1", "addr1", "amount"],
+  "allowed_lateness_seconds": 3600,
+  "warmup": [[999, 2, 11, 22, 99], [1000, 1, 11, 22, 5]],
+  "arrivals": [
+    [4580, [4580, 3, 11, 22, null]],
+    [4600, [4600, 4, 11, 22, 11]],
+    [4650, [4650, 7, 11, 22, 30]],
+    [4655, [4600, 5, 11, 22, 17]],
+    [4656, [4651, 9, null, 22, 25]],
+    [4657, [4652, 10, 33, 22, 3]],
+    [8201, [8201, 11, 11, 22, 40]],
+    [8203, [4600, 4, 11, 22, 11]],
+    [8204, [4600, 4, 11, 22, 12]],
+    [8205, [4601, 12, 11, 22, 900]],
+    [8206, [8202, 13, 11, 22, 2]]
+  ],
+  "expected_statuses": [
+    "FEATURES_READY", "FEATURES_READY", "FEATURES_READY", "FEATURES_READY",
+    "FEATURES_READY", "FEATURES_READY", "FEATURES_READY", "DUPLICATE",
+    "CONFLICT", "DEFER_TOO_LATE", "FEATURES_READY"
+  ],
+  "feature_order": ["count", "amount_sum", "amount_mean", "amount_std", "gap_seconds", "amount_missing_count"],
+  "expected_one_hour": {
+    "3": {
+      "features": [3, 16, 8, 3, 0, 1],
+      "missing_mask": [false, false, false, false, false, false]
+    },
+    "4": {
+      "features": [null, null, null, null, null, null],
+      "missing_mask": [true, true, true, true, true, true]
+    },
+    "5": {
+      "features": [0, 0, null, null, null, 0],
+      "missing_mask": [false, false, true, true, true, false]
+    },
+    "10": {
+      "features": [2, 70, 35, 5, 1, 0],
+      "missing_mask": [false, false, false, false, false, false]
+    }
+  }
+}

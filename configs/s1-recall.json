@@ -1,0 +1,12 @@
+{
+  "model_version": "recall-xgb-blend-v1",
+  "bundle_manifest_hash": "3805de3b335a1f05626e3e171b3f9974783a2262f820c1ed2be3ebdc10c111bd",
+  "feature_spec_hash": "8c8f9896e11f8e12f2cd78f2a346b8618c066d10169e3e044b2a024e1ccb8489",
+  "feature_spec_file_sha256": "208151f662b13491d4966dabfbe25c06b63acaff66f286b67b98a325ef3ce1f4",
+  "feature_order_hash": "83c888c790798fb170d90f0ea19fac4010c308529f9fa7ff5ceb95e652d519df",
+  "policy_version": "p3.shadow.v1",
+  "score_semantics": "ranking_score",
+  "deadline_ms": 1500,
+  "max_attempts": 2,
+  "async_capacity": 2
+}

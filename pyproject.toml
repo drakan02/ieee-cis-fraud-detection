@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools==81.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ieee-cis-fraud-detection-pipeline"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["pyarrow==18.1.0"]
+
+[project.optional-dependencies]
+live = ["confluent-kafka==2.16.2"]
+scarff = ["cassandra-driver==3.30.1"]
+training = [
+    "numpy==1.26.4",
+    "pandas==2.2.2",
+    "scikit-learn==1.5.1",
+    "xgboost-cpu==3.2.0",
+    "lightgbm==4.6.0",
+    "catboost==1.2.10",
+    "threadpoolctl==3.6.0",
+]
+
+[project.scripts]
+p3 = "p3.cli:main"
+
+[tool.setuptools]
+packages = ["p3"]

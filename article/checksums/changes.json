@@ -1,0 +1,22 @@
+{
+  "README.md": {
+    "original": "45d26f00a4152c20f8def06e4a245e22ddbd799e26b62f76ba36528e29eaf597",
+    "observed": "aa45f402386f925df8d9ad2663f9cf78c1baa3699ff84684f61c0b91049d77b5",
+    "current": "aa45f402386f925df8d9ad2663f9cf78c1baa3699ff84684f61c0b91049d77b5"
+  },
+  "doi-chieu-nghien-cuu.md": {
+    "original": "116cf3edb4017126effbd8553b073fade4cb6764ce4ea795177ecb27e7a4fb9b",
+    "observed": "3d31bda68ff653f170318729ee429df9fd4c0dde720af7aa0e7c0761b5ea0092",
+    "current": "3d31bda68ff653f170318729ee429df9fd4c0dde720af7aa0e7c0761b5ea0092"
+  },
+  "kaggle/FraudSquad-top1.md": {
+    "original": "ec805c7dcfe650a9bc2e23e75e1ee30b5dacab0eeb63ad9e6db3497c5b1b2e3c",
+    "observed": "1c8b5dc66ba87eca8ac73dcce53134cf0ca220d40aabfc3713b25d362e8149ed",
+    "current": "1c8b5dc66ba87eca8ac73dcce53134cf0ca220d40aabfc3713b25d362e8149ed"
+  },
+  "manifest.json": {
+    "original": "c575a5c0d4f0bd0a7cf365124ff72d79f6c9d7962a84e34bee61e0edf5230c21",
+    "observed": "4f670497f6451da563c6c7d16b88949df7a42c619c9c0592e259b208cbf5cdb2",
+    "current": "573c34b0ffe57b35456b4d4813f6a4e800f1833416ee2758de69bf2cf5f0acc0"
+  }
+}

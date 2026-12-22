@@ -1,0 +1,22 @@
+# Bounded microbatch pilot over the same S2 scoring and storage contracts.
+services:
+  scorer:
+    image: p3-s3-scorer:local
+    command:
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8088"
+      - --bundle
+      - /bundle
+      - --lock
+      - /config/s1-b2.json
+      - --batch-size
+      - "12"
+      - --batch-wait-ms
+      - "20"
+      - --max-pending
+      - "48"
+  submit:
+    volumes:
+      - ./configs/s3-b2.json:/config/s2-b2.json:ro

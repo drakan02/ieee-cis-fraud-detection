@@ -1,0 +1,9 @@
+{
+  "history_spec_hash": "bc61dea3d6bb4c668eaf8e27c06f79dd0f39453c4ea02d94ee3b057b374e50af",
+  "checkpoint_interval_ms": 2000,
+  "checkpoint_timeout_ms": 30000,
+  "transaction_timeout_ms": 120000,
+  "registry_max_parallelism": 128,
+  "async_capacity": 2,
+  "emit_history": true
+}

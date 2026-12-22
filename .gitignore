@@ -1,0 +1,52 @@
+# Local competition data and source snapshots
+/data/
+/article/project-history/*
+!/article/project-history/ieee-split-manifest.json
+/article/docs/
+/article/papers/
+/article/repos/
+/article/kaggle/*
+!/article/kaggle/*.md
+
+# Local tooling and credentials
+/.codegraph/
+/.github/modernize/
+/.codex/
+/.agents/
+/.aws/
+/.ssh/
+.kaggle/
+kaggle.json
+access_token
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+~$*
+*.pem
+*.key
+*.p12
+*.pfx
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+
+# Generated or fitted outputs
+/runs/
+/bundles/
+/artifacts/
+/.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.egg-info/
+/streaming/target/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Keep coursework, personal details and reading copies local.
+/report/
+/slide/
+/KHUNG_BAO_CAO_DO_AN.*

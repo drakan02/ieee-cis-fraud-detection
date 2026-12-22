@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Trung tâm Kiểm soát Giao dịch</title>
+  <link rel="stylesheet" href="/monitor.css">
+  <script src="/workspace.js" defer></script>
+  <script src="/live.js" defer></script>
+  <script src="/explore.js" defer></script>
+  <script src="/business.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#dashboard-content">Đến nội dung chính</a>
+  <aside class="sidebar">
+    <a class="brand" href="/live">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><small>Trung tâm</small><strong>Kiểm soát Giao dịch</strong></span>
+    </a>
+    <nav class="primary-nav" aria-label="Các tab chính">
+      <a href="#dieu-hanh" data-section="summary"><span class="nav-icon nav-volume" aria-hidden="true"></span>Tổng quan</a>
+      <a href="#tra-cuu" data-section="transactions"><span class="nav-icon nav-transactions" aria-hidden="true"></span>Giao dịch</a>
+      <a href="#rui-ro" data-section="risk"><span class="nav-icon nav-review" aria-hidden="true"></span>Rủi ro</a>
+      <a href="#truc-he-thong" data-section="operations"><span class="nav-icon nav-overview" aria-hidden="true"></span>Vận hành</a>
+      <a href="#doi-soat" data-section="audit"><span class="nav-icon nav-search" aria-hidden="true"></span>Đối soát</a>
+    </nav>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <nav class="scope" aria-label="Vị trí hiện tại"><span id="section-name">Tổng quan</span><span aria-hidden="true">/</span><span id="page-name" aria-current="page">Theo tháng</span></nav>
+      <span class="topbar-status"><small id="updated-through"></small><span class="phase" id="phase"><i aria-hidden="true"></i><span id="phase-label" aria-live="polite">Đang kết nối</span></span></span>
+    </header>
+
+    <main id="dashboard-content">
+      <nav class="section-nav" aria-label="Mục trong tab" hidden>
+        <a href="#dieu-hanh" data-section="summary" data-business-view="executive">Theo tháng</a>
+        <a href="#so-sanh" data-section="summary" data-business-view="comparison">So sánh</a>
+        <a href="#overview" data-section="summary">Theo giờ</a>
+        <a href="#tra-cuu" data-section="transactions">Tra cứu giao dịch</a>
+        <a href="#phan-khuc" data-section="transactions" data-business-view="portfolio">Cơ cấu giao dịch</a>
+        <a href="#rui-ro" data-section="risk">Cảnh báo</a>
+        <a href="#truc-he-thong" data-section="operations" data-business-view="operations">Sức khỏe hệ thống</a>
+        <a href="#doi-soat" data-section="audit" data-business-view="audit">Đối soát giao dịch</a>
+        <a href="#chat-luong" data-section="audit" data-business-view="quality">Chất lượng dữ liệu</a>
+      </nav>
+
+      <div id="explorer" hidden>
+        <div class="heading">
+          <div><h1 id="explorer-title"></h1></div>
+        </div>
+        <form class="panel explorer-filters" id="explorer-form">
+          <label id="intake-mode-field" hidden>Khoảng thời gian
+            <select id="intake-mode"><option value="recent">24 giờ gần nhất</option><option value="day">Theo ngày</option></select>
+          </label>
+          <label id="explorer-date-field">Ngày giao dịch (UTC)<input id="explorer-date" type="date"></label>
+          <div class="explorer-search" id="explorer-search">
+            <label>Mã giao dịch<input id="explorer-transaction" type="search" inputmode="numeric" placeholder="Nhập mã giao dịch"></label>
+            <label>Giờ UTC<select id="explorer-hour"><option value="">Cả ngày</option></select></label>
+            <label>Trạng thái
+              <select id="explorer-status">
+                <option value="">Tất cả</option><option value="pending">Đang xử lý</option>
+                <option value="awaiting_decision">Chờ quyết định</option>
+                <option value="awaiting_storage">Chờ lưu</option>
+                <option value="awaiting_source">Chờ ghép nguồn (toàn phiên)</option>
+                <option value="SCORED">Đã chấm điểm</option><option value="DLQ">Cần kiểm tra</option>
+              </select>
+            </label>
+          </div>
+          <label id="queue-filter" hidden>Trạng thái xác minh
+            <select id="queue-verification">
+              <option value="">Tất cả</option><option value="pending">Chờ xác minh</option>
+              <option value="fraud">Đã xác minh gian lận</option><option value="legitimate">Đã xác minh hợp lệ</option>
+              <option value="unavailable">Thiếu nguồn xác minh</option>
+            </select>
+          </label>
+          <button class="button primary" id="explorer-submit" type="submit">Tra cứu</button>
+          <p class="explorer-range" id="explorer-range" aria-live="polite"></p>
+          <p class="error explorer-error" id="explorer-error" role="alert" hidden></p>
+        </form>
+
+        <section class="panel ledger" id="tra-cuu" aria-label="Kết quả tra cứu theo ngày" hidden>
+          <div class="panel-head"><p id="explorer-ledger-summary" role="status"></p><a id="export-ledger" download>Xuất CSV theo bộ lọc</a></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr>
+                <th scope="col">Giao dịch</th><th scope="col">Giờ giao dịch (UTC)</th><th scope="col" class="num">Số tiền ($)</th>
+                <th scope="col">Trạng thái</th><th scope="col" class="num">Điểm rủi ro</th><th scope="col" class="num">Độ trễ chấm</th><th scope="col">Xác minh</th>
+              </tr></thead>
+              <tbody id="explorer-rows"></tbody>
+            </table>
+          </div>
+          <div class="explorer-pagination">
+            <button class="button secondary" id="explorer-prev" type="button" disabled>Trang trước</button>
+            <span id="explorer-page" aria-live="polite">Trang 1</span>
+            <button class="button secondary" id="explorer-next" type="button" disabled>Trang sau</button>
+          </div>
+        </section>
+
+        <section id="rui-ro" aria-label="Danh sách cảnh báo rủi ro" hidden>
+          <section class="metrics" id="queue-metrics" aria-label="Số liệu cảnh báo trong ngày"></section>
+          <div class="panel ledger">
+            <div class="panel-head"><div><h2>Danh sách cảnh báo</h2><p id="queue-summary" role="status"></p></div></div>
+            <div class="table-scroll"><table>
+              <thead><tr>
+                <th scope="col">Giao dịch</th><th scope="col">Giờ giao dịch (UTC)</th><th scope="col" class="num">Giá trị ($)</th>
+                <th scope="col">Trạng thái xử lý</th><th scope="col" class="num">Điểm rủi ro</th><th scope="col" class="num">Thời gian đánh giá</th><th scope="col">Xác minh</th>
+              </tr></thead>
+              <tbody id="queue-rows"></tbody>
+            </table></div>
+            <div class="explorer-pagination">
+              <button class="button secondary" id="queue-prev" type="button" disabled>Trang trước</button>
+              <span id="queue-page" aria-live="polite">Trang 1</span>
+              <button class="button secondary" id="queue-next" type="button" disabled>Trang sau</button>
+            </div>
+          </div>
+          <div class="explorer-grid business-wide">
+            <section class="panel" aria-labelledby="risk-chart-title">
+              <div class="panel-head"><div><h2 id="risk-chart-title">Phân bố điểm rủi ro</h2><p id="risk-threshold-note"></p></div></div>
+              <div class="explorer-chart" id="risk-chart"></div>
+            </section>
+            <section class="panel" aria-labelledby="risk-review-title">
+              <div class="panel-head"><div><h2 id="risk-review-title">Kết quả xác minh</h2><p id="risk-review-summary"></p></div></div>
+              <dl class="business-evidence" id="risk-review"></dl>
+            </section>
+          </div>
+          <details class="panel business-wide policy-settings" id="alert-policy">
+            <summary>Chính sách cảnh báo</summary>
+            <form class="threshold" id="threshold-form">
+              <label for="threshold">Ngưỡng phát cảnh báo</label>
+              <div>
+                <input id="threshold" type="number" min="0" max="1" step="any" required disabled>
+                <button id="save-threshold" class="button secondary" type="submit" disabled>Áp dụng</button>
+              </div>
+              <small id="threshold-default">Áp dụng cho kết quả mới.</small>
+              <p id="threshold-message" role="status" hidden></p>
+            </form>
+          </details>
+        </section>
+
+        <section class="panel intake" id="overview" aria-labelledby="chart-title" hidden>
+          <div class="panel-head">
+            <div><h2 id="chart-title">Giao dịch theo giờ</h2><p>Đếm theo mã giao dịch duy nhất · UTC</p></div>
+            <div class="intake-total"><strong id="intake-total">—</strong><span>giao dịch</span></div>
+          </div>
+          <div class="explorer-chart">
+            <p class="intake-window" id="intake-window"></p>
+            <div id="chart"><p class="explorer-empty">Chưa có dữ liệu giao dịch.</p></div>
+          </div>
+        </section>
+      </div>
+      <div id="business" hidden>
+        <div class="heading">
+          <div><h1 id="business-title"></h1><p id="business-subtitle"></p></div>
+        </div>
+        <form class="panel explorer-filters business-filters" id="business-form">
+          <label id="business-month-field" hidden>Tháng báo cáo (UTC)
+            <select id="business-month">
+              <option value="">Tháng mới nhất</option>
+            </select>
+          </label>
+          <label id="comparison-grain-field" hidden>Gộp theo
+            <select id="comparison-grain">
+              <option value="day">Ngày</option>
+              <option value="week">Tuần</option>
+              <option value="month" selected>Tháng</option>
+              <option value="quarter">Quý</option>
+            </select>
+          </label>
+          <div id="business-dates" class="explorer-search">
+            <label>Từ ngày (UTC)<input id="business-from" type="date"></label>
+            <label>Đến ngày (UTC)<input id="business-to" type="date"></label>
+          </div>
+          <button id="business-submit" class="button primary" type="submit">Cập nhật</button>
+          <p id="business-scope" class="explorer-range" role="status"></p>
+          <p id="business-error" class="error explorer-error" role="alert" hidden></p>
+        </form>
+
+        <section id="dieu-hanh" aria-label="Tổng hợp theo tháng" hidden>
+          <section class="panel business-hero" aria-labelledby="executive-total-title">
+            <div>
+              <h2 class="business-kicker" id="executive-total-title">Tổng giá trị giao dịch ghi nhận trong tháng</h2>
+              <strong id="executive-amount">—</strong>
+              <p class="business-note">Đô la Mỹ (USD)</p>
+            </div>
+            <dl class="business-hero-details" id="executive-summary"></dl>
+          </section>
+          <p id="executive-insight" class="business-insight" hidden></p>
+          <div class="report-note" id="executive-reference" hidden></div>
+          <div class="business-pair">
+            <section class="panel">
+              <div class="panel-head"><div><h2>Giá trị theo ngày</h2><p>USD · Dữ liệu tính đến mốc cập nhật</p></div></div>
+              <div class="business-chart" id="executive-value-chart"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><div><h2>Số giao dịch theo ngày</h2><p>Giao dịch ghi nhận có mã và giờ hợp lệ</p></div></div>
+              <div class="business-chart" id="executive-volume-chart"></div>
+            </section>
+          </div>
+          <section class="panel business-wide">
+            <div class="panel-head"><div><h2>Sổ tổng hợp trong tháng</h2><p id="executive-table-note">Bấm ngày để tra cứu từng giao dịch.</p></div></div>
+            <div id="executive-table"></div>
+          </section>
+        </section>
+
+        <section id="so-sanh" aria-label="So sánh giao dịch theo kỳ" hidden>
+          <div class="business-pair">
+            <section class="panel">
+              <div class="panel-head"><div><h2>Tổng giá trị giao dịch</h2><p>Đô la Mỹ (USD)</p></div></div>
+              <div class="business-chart" id="comparison-value-chart"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><div><h2>Số giao dịch</h2><p>Đếm theo mã giao dịch duy nhất</p></div></div>
+              <div class="business-chart" id="comparison-volume-chart"></div>
+            </section>
+          </div>
+          <section class="panel business-wide">
+            <div class="panel-head"><div><h2>Số liệu theo kỳ</h2><p>Giá trị và số giao dịch chỉ tính trong phạm vi ghi nhận.</p></div></div>
+            <div id="comparison-table"></div>
+          </section>
+        </section>
+
+        <section id="phan-khuc" aria-label="Phân tích sản phẩm và số tiền" hidden>
+          <section class="metrics" id="portfolio-metrics" aria-label="Chỉ số phân khúc"></section>
+          <div class="business-pair">
+            <section class="panel">
+              <div class="panel-head"><div><h2>Giá trị theo nhóm sản phẩm</h2><p>Theo nhóm sản phẩm · USD</p></div></div>
+              <div class="business-content" id="portfolio-value"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><div><h2>Tỷ lệ cảnh báo theo khoảng tiền ($)</h2><p>Cảnh báo chia cho số giao dịch đã chấm trong nhóm</p></div></div>
+              <div class="business-content" id="portfolio-alerts"></div>
+            </section>
+          </div>
+          <section class="panel business-wide">
+            <div class="panel-head"><div><h2>Đối chiếu theo nhóm sản phẩm</h2><p>Độ phủ nhãn tính trên giao dịch đã chấm. Cột gian lận dùng nhãn đã công bố.</p></div></div>
+            <div id="portfolio-table"></div>
+          </section>
+        </section>
+
+        <section id="truc-he-thong" aria-label="Theo dõi vận hành hệ thống" hidden>
+          <section class="metrics" id="operations-metrics" aria-label="Tồn đọng và lỗi"></section>
+          <div class="business-pair">
+            <section class="panel">
+              <div class="panel-head"><div><h2>Tiến độ qua các chặng</h2><p>Bản tin mỗi phút · Giờ máy UTC</p></div></div>
+              <div class="business-chart" id="operations-flow"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><div><h2>Độ trễ theo chặng</h2><p>p50, p95 và p99 trên kết quả đã quan sát</p></div></div>
+              <div id="operations-latency"></div>
+            </section>
+          </div>
+          <section class="panel business-wide">
+            <div class="panel-head"><div><h2>Lý do cần kiểm tra</h2><p>Tổng số bản tin cần kiểm tra</p></div></div>
+            <div class="business-content" id="operations-dlq"></div>
+          </section>
+          <p class="error" id="stream-error" role="alert" hidden></p>
+          <section class="panel business-wide" aria-labelledby="pipeline-total-title">
+            <div class="panel-head"><h2 id="pipeline-total-title">Khối lượng xử lý đã ghi nhận</h2></div>
+            <div class="pipeline" aria-label="Trạng thái xử lý">
+              <div><span>Tầng đệm tiếp nhận</span><strong id="stage-input">0</strong></div>
+              <div><span>Bộ chấm điểm đã chấm</span><strong id="stage-decision">0</strong></div>
+              <div><span id="stage-output-label">Đã lưu vào kho</span><strong id="stage-output">0</strong></div>
+            </div>
+          </section>
+        </section>
+
+        <section id="chat-luong" aria-label="Chất lượng dữ liệu" hidden>
+          <section class="metrics" id="quality-metrics" aria-label="Độ đầy đủ trường dữ liệu"></section>
+          <div class="business-pair">
+            <section class="panel">
+              <div class="panel-head"><div><h2>Dữ liệu nhận được</h2><p>Một bản tin có thể thiếu nhiều trường.</p></div></div>
+              <div class="business-content" id="quality-input"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><div><h2>Khả năng xác minh</h2><p>Tính trên giao dịch đã có điểm rủi ro.</p></div></div>
+              <div class="business-content" id="quality-labels"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="doi-soat" aria-label="Đối soát và truy vết" hidden>
+          <section class="metrics" id="audit-metrics" aria-label="Đối soát đầu vào và đầu ra"></section>
+          <section class="panel business-wide">
+            <div class="panel-head"><div><h2>Phạm vi đối soát</h2><p>Đối chiếu từng bản tin từ tiếp nhận đến xử lý</p></div></div>
+            <dl class="business-evidence" id="audit-evidence"></dl>
+            <details class="audit-proof">
+              <summary>Nguồn và phạm vi dữ liệu</summary>
+              <dl class="business-evidence" id="audit-technical"></dl>
+              <a class="source-archive" href="/archive">Hồ sơ lưu trữ</a>
+            </details>
+          </section>
+          <div class="business-pair">
+            <section class="panel">
+              <div class="panel-head"><div><h2>Ngoại lệ cần đối chiếu</h2><p>25 bản tin lỗi, chờ quyết định hoặc chờ ghi gần nhất</p></div></div>
+              <div id="audit-exceptions"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><div><h2>Lịch sử đổi ngưỡng</h2><p>Giờ thay đổi cấu hình (UTC)</p></div></div>
+              <div id="audit-policy"></div>
+              <h3>Kiểm chứng theo vai trò dữ liệu khi phát lại</h3>
+              <div id="audit-groups"></div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <p id="alert-announcement" class="visually-hidden" role="status"></p>
+  <div class="toast" id="toast" role="group" aria-labelledby="toast-title" hidden>
+    <span class="toast-icon" aria-hidden="true">!</span>
+    <div class="toast-copy">
+      <strong id="toast-title">Cảnh báo giao dịch</strong>
+      <p id="toast-text"></p>
+      <small id="toast-more" hidden></small>
+    </div>
+    <button type="button" class="toast-action" id="view-alert" aria-label="Xem chi tiết giao dịch">Xem</button>
+    <button type="button" class="toast-close" id="dismiss-alert" aria-label="Đóng thông báo">×</button>
+  </div>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <header class="detail-head">
+      <div><p>Chi tiết giao dịch</p><h2 id="detail-title"></h2></div>
+      <form method="dialog"><button class="button secondary" type="submit" autofocus>Đóng</button></form>
+    </header>
+    <div class="detail-body">
+      <dl class="detail-values" id="detail-values"></dl>
+      <h3>Lộ trình xử lý</h3>
+      <ol class="detail-timeline" id="detail-timeline"></ol>
+      <details class="audit-proof">
+        <summary>Phiên bản mô hình</summary>
+        <p class="technical-code" id="detail-proof"></p>
+      </details>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "model_version": "blend-lgbm-xgb-history",
+  "bundle_manifest_hash": "ad1678cbfd8fe014aa6f742360854b71c8f3b5b82f883ab7789ebb01535e510f",
+  "feature_spec_hash": "ef11e7931822b9ed9340ce879a13903011b8558173d5bcba6a59a1ac129369fd",
+  "feature_spec_file_sha256": "38bd8fa91e377d5177d4ac871a541d01aee493af62ae0f7dfd4c043d711c0ee6",
+  "feature_order_hash": "02f978576b286194aaad8ed0bd296c88433aac1d667316cf6b16d152aa61b509",
+  "policy_version": "p3.shadow.v1",
+  "score_semantics": "ranking_score",
+  "deadline_ms": 1500,
+  "max_attempts": 2,
+  "async_capacity": 2,
+  "scorer": "capacity_history"
+}

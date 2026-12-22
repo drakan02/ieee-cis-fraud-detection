@@ -1,0 +1,331 @@
+{
+  "schema_version": "p3.winner-cpu-recipe.v1",
+  "seed": 42,
+  "threads": 5,
+  "selected_v": [
+    1,
+    3,
+    4,
+    6,
+    8,
+    11,
+    13,
+    14,
+    17,
+    20,
+    23,
+    26,
+    27,
+    30,
+    36,
+    37,
+    40,
+    41,
+    44,
+    47,
+    48,
+    54,
+    56,
+    59,
+    62,
+    65,
+    67,
+    68,
+    70,
+    76,
+    78,
+    80,
+    82,
+    86,
+    88,
+    89,
+    91,
+    107,
+    108,
+    111,
+    115,
+    117,
+    120,
+    121,
+    123,
+    124,
+    127,
+    129,
+    130,
+    136,
+    138,
+    139,
+    142,
+    147,
+    156,
+    162,
+    165,
+    160,
+    166,
+    178,
+    176,
+    173,
+    182,
+    187,
+    203,
+    205,
+    207,
+    215,
+    169,
+    171,
+    175,
+    180,
+    185,
+    188,
+    198,
+    210,
+    209,
+    218,
+    223,
+    224,
+    226,
+    228,
+    229,
+    235,
+    240,
+    258,
+    257,
+    253,
+    252,
+    260,
+    261,
+    264,
+    266,
+    267,
+    274,
+    277,
+    220,
+    221,
+    234,
+    238,
+    250,
+    271,
+    294,
+    284,
+    285,
+    286,
+    291,
+    297,
+    303,
+    305,
+    307,
+    309,
+    310,
+    320,
+    281,
+    283,
+    289,
+    296,
+    301,
+    314
+  ],
+  "groups": [
+    {
+      "name": "card",
+      "columns": [
+        "card1"
+      ],
+      "mean_std": [
+        "TransactionAmt",
+        "D9",
+        "D11"
+      ]
+    },
+    {
+      "name": "address",
+      "columns": [
+        "addr1"
+      ]
+    },
+    {
+      "name": "card2",
+      "columns": [
+        "card2"
+      ]
+    },
+    {
+      "name": "card3",
+      "columns": [
+        "card3"
+      ]
+    },
+    {
+      "name": "email",
+      "columns": [
+        "P_emaildomain"
+      ]
+    },
+    {
+      "name": "card_address",
+      "columns": [
+        "card1",
+        "addr1"
+      ],
+      "mean_std": [
+        "TransactionAmt",
+        "D9",
+        "D11"
+      ]
+    },
+    {
+      "name": "card_address_email",
+      "columns": [
+        "card1",
+        "addr1",
+        "P_emaildomain"
+      ],
+      "mean_std": [
+        "TransactionAmt",
+        "D9",
+        "D11"
+      ]
+    },
+    {
+      "name": "uid",
+      "columns": [
+        "card1",
+        "addr1",
+        "anchor"
+      ],
+      "mean_std": [
+        "TransactionAmt",
+        "D4",
+        "D9",
+        "D10",
+        "D15",
+        "C14"
+      ],
+      "mean": [
+        "C1",
+        "C2",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8",
+        "M9"
+      ],
+      "distinct": [
+        "P_emaildomain",
+        "dist1",
+        "id_02",
+        "cents",
+        "C13",
+        "V314",
+        "V127",
+        "V136",
+        "V309",
+        "V307",
+        "V320"
+      ],
+      "span": true
+    },
+    {
+      "name": "strict_uid",
+      "columns": [
+        "card1",
+        "card2",
+        "addr1",
+        "anchor"
+      ],
+      "mean_std": [
+        "TransactionAmt"
+      ],
+      "distinct": [
+        "P_emaildomain",
+        "DeviceInfo"
+      ],
+      "span": true
+    },
+    {
+      "name": "card_device",
+      "columns": [
+        "card1",
+        "DeviceInfo"
+      ],
+      "mean_std": [
+        "TransactionAmt"
+      ],
+      "distinct": [
+        "addr1",
+        "P_emaildomain"
+      ],
+      "span": true
+    }
+  ],
+  "models": {
+    "lightgbm": {
+      "rounds": 950,
+      "early_stop": 90,
+      "params": {
+        "learning_rate": 0.045,
+        "num_leaves": 148,
+        "max_bin": 127,
+        "min_child_samples": 85,
+        "colsample_bytree": 0.45,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_lambda": 2.0
+      }
+    },
+    "xgboost": {
+      "rounds": 950,
+      "early_stop": 90,
+      "params": {
+        "learning_rate": 0.048,
+        "max_depth": 10,
+        "max_bin": 95,
+        "min_child_weight": 5,
+        "colsample_bytree": 0.42,
+        "subsample": 0.83,
+        "reg_lambda": 3.0
+      }
+    },
+    "catboost": {
+      "rounds": 800,
+      "early_stop": 90,
+      "params": {
+        "learning_rate": 0.07,
+        "depth": 7,
+        "border_count": 95,
+        "l2_leaf_reg": 7.0,
+        "rsm": 0.5
+      }
+    }
+  },
+  "blend": {
+    "smoothing": [
+      0,
+      0.5,
+      1
+    ],
+    "uid_prior": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "prior_shrink": 5,
+    "include_rank_blend": true
+  },
+  "source_path": "article/kaggle/Deotte-RAPIDS-source.txt"
+}

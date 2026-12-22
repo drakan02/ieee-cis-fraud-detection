@@ -1,0 +1,6 @@
+# Preserve the source hashes used by the model locks and article checksums.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.pptx binary
+*.zip binary

@@ -1,0 +1,12 @@
+{
+  "protocol": "P2_causal_offline",
+  "partition_cumulative_percent": [60, 70, 80],
+  "outer_starts_percent_of_development": [45, 65, 82],
+  "inner_start_percent_of_available_outer_train": 75,
+  "label_delay_seconds": 604800,
+  "label_delay_is_simulated": true,
+  "primary_metric": "average_precision",
+  "guardrails": ["roc_auc", "recall_at_review_budget", "coverage"],
+  "daily_review_budget": 0.01,
+  "seed": 42
+}

@@ -1,0 +1,25 @@
+{
+  "name": "project2_consumed_ieee_cis_holdout_exclusion",
+  "source_file": "train_transaction.csv",
+  "source_file_sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+  "time_column": "TransactionDT",
+  "exclude_operator": ">=",
+  "cutoff_seconds": 12192900,
+  "expected_excluded_rows": 118108,
+  "excluded_from": [
+    "fit",
+    "tune",
+    "calibrate",
+    "policy",
+    "quality_evaluate"
+  ],
+  "historical_split_manifest": "project-history/ieee-split-manifest.json",
+  "historical_split_manifest_file_sha256": "948c1bb9e4729093a84191fe0aee08cd1fa901812f950b09534841b20e642a9a",
+  "historical_holdout_evaluated_on": "2026-11-16",
+  "historical_evaluation_record": "project-history/ieee-model-selection-closure-001.md",
+  "scope": "P2_causal_offline_and_its_streaming_bundle",
+  "separate_protocols": {
+    "P0_competition_batch": "official_train_after_recipe_lock_in_isolated_reproduction_or_full_refit",
+    "P1_paper_reproduction": "only_if_required_for_locked_paper_cohort_with_prior_use_disclosed"
+  }
+}
